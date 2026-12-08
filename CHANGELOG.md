@@ -1,5 +1,12 @@
 # Changelog
 
+# [2.1.0](https://github.com/ncac/php-cognitive-complexity/compare/v2.0.3...v2.1.0) (2026-12-08)
+
+
+### fix
+
+* **analyzer:** align ternary and try/catch scoring with the spec ([](https://github.com/ncac/php-cognitive-complexity/commit/6605786021f8949cfb421b2d28c2bb355c9cd929)), closes [#15](https://github.com/ncac/php-cognitive-complexity/issues/15)
+
 ## [2.0.3](https://github.com/ncac/php-cognitive-complexity/compare/v2.0.2...v2.0.3) (2026-11-04)
 
 
