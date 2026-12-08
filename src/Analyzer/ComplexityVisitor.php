@@ -16,18 +16,19 @@ use PhpParser\NodeVisitorAbstract;
  *
  * Algorithm based on G. Ann Campbell's "Cognitive Complexity" (SonarSource):
  *
- *  A. Structural increments (+ nesting bonus):
- *     if, for, foreach, while, do, switch, try, closure, arrow function
+ *  A. Structural increments (+1 + nesting level, and increase nesting):
+ *     if, for, foreach, while, do, switch, catch, ternary ?:,
+ *     closure, arrow function
  *
  *  B. Continuation increments (+1 flat, no nesting bonus):
- *     elseif, else, catch
+ *     elseif, else
  *
  *  C. Other flat increments (+1):
- *     ternary ?:, logical operator sequence change, recursive call,
+ *     logical operator sequence change, recursive call,
  *     break N / continue N / goto (jump to label)
  *
  *  D. Ignored:
- *     finally (no increment per spec)
+ *     try, finally (no increment, no nesting per spec)
  *
  * @see https://www.sonarsource.com/docs/CognitiveComplexity.pdf
  */
@@ -156,7 +157,7 @@ final class ComplexityVisitor extends NodeVisitorAbstract {
       return;
     }
 
-    if ($this->isContinuationNode($node) || $node instanceof Ternary) {
+    if ($this->isContinuationNode($node)) {
       $this->currentScore++;
 
       return;
@@ -175,8 +176,7 @@ final class ComplexityVisitor extends NodeVisitorAbstract {
 
   private function isContinuationNode(Node $node): bool {
     return $node instanceof Stmt\ElseIf_
-    || $node instanceof Stmt\Else_
-    || $node instanceof Stmt\Catch_;
+    || $node instanceof Stmt\Else_;
   }
 
   /**
@@ -256,7 +256,8 @@ final class ComplexityVisitor extends NodeVisitorAbstract {
     || $node instanceof Stmt\While_
     || $node instanceof Stmt\Do_
     || $node instanceof Stmt\Switch_
-    || $node instanceof Stmt\TryCatch;
+    || $node instanceof Stmt\Catch_
+    || $node instanceof Ternary;
   }
 
   private function isLogicalBinaryOp(Node $node): bool {

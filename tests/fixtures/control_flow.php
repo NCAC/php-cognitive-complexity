@@ -16,10 +16,10 @@
 //   while     → +1 (nesting=0)                                  score = 6
 //   do-while  → +1 (nesting=0)                                  score = 7
 //   switch    → +1 (nesting=0)                                  score = 8
-//   try       → +1 (nesting=0)                                  score = 9
-//   catch     → +1 flat (continuation, no nesting bonus)        score = 10
+//   try       → +0 (ignored per spec)                           score = 8
+//   catch     → +1 (nesting=0)                                  score = 9
 //
-// Expected total: 10
+// Expected total: 9
 
 /**
  * @param list<int> $items
@@ -60,12 +60,47 @@ function control_flow_flat(array $items, int $x): int {
       break;
   }
 
-  try {                                // +1 (nesting=0) → 9
+  try {                                // +0 (ignored) → 8
     $result = intdiv($result, $x);
-  } catch (\DivisionByZeroError $e) { // +1 (nesting=0) → 10
+  } catch (\DivisionByZeroError $e) { // +1 (nesting=0) → 9
     $result = 0;
   }
 
   return $result;
 }
-// Expected total: 10
+// Expected total: 9
+
+function catch_inside_if(bool $a): void {
+  if ($a) {                     // +1 (nesting=0) → 1
+    try {                       // +0 (ignored)
+      f();
+    } catch (\Exception $e) {   // +1+1 (nesting=1) → 3
+      g();
+    }
+  }
+}
+// Expected: 3
+
+function if_inside_catch(bool $a): void {
+  try {                         // +0 (ignored)
+    f();
+  } catch (\Exception $e) {     // +1 (nesting=0) → 1
+    if ($a) {                   // +1+1 (nesting=1) → 3
+      g();
+    }
+  }
+}
+// Expected: 3
+
+function if_inside_try(bool $a): void {
+  try {                         // +0 (ignored, no nesting)
+    if ($a) {                   // +1 (nesting=0) → 1
+      f();
+    }
+  } catch (\Exception $e) {     // +1 (nesting=0) → 2
+    g();
+  } finally {                   // +0 (ignored)
+    h();
+  }
+}
+// Expected: 2
