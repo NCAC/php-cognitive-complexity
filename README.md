@@ -256,15 +256,18 @@ cognitive_complexity:
 
 Based on G. Ann Campbell's Cognitive Complexity specification:
 
-| Structure                               | Increment    |
-| --------------------------------------- | ------------ |
-| `if`, `else if`, `else`                 | +1           |
-| `for`, `foreach`, `while`, `do-while`   | +1           |
-| `switch`                                | +1           |
-| `catch`                                 | +1           |
-| Ternary `?:`                            | +1           |
-| `&&`, `\|\|` (logical sequence changes) | +1           |
-| **Each nested level**                   | +level bonus |
+| Structure                                         | Increment          | Nesting bonus |
+| ------------------------------------------------- | ------------------ | ------------- |
+| `if`, `for`, `foreach`, `while`, `do-while`       | +1                 | yes           |
+| `switch`, `catch`, ternary `?:`                   | +1                 | yes           |
+| closure, arrow function                           | +1                 | yes           |
+| `else if`, `else`                                 | +1                 | no            |
+| `&&`, `\|\|` (logical sequence changes)           | +1                 | no            |
+| recursion, `break N`, `continue N`, `goto`        | +1                 | no            |
+| `try`, `finally`                                  | 0                  | —             |
+
+Structures with a nesting bonus add `+nesting level` and increase the nesting
+level for the code they contain.
 
 ---
 

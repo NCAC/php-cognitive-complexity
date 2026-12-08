@@ -45,14 +45,37 @@ final class ComplexityScoreTest extends TestCase {
     return [
       ['ternary_single', 1],
       ['ternary_double', 2],
-      ['ternary_inside_if', 2],
-      ['ternary_with_logical', 3],
+      ['ternary_inside_if', 3],
+      ['ternary_with_logical', 4],
+      ['ternary_inside_foreach', 3],
+      ['ternary_inside_if_issue', 3],
+    ];
+  }
+
+  /**
+   * @return list<array{string, int}>
+   */
+  public static function tryCatchProvider(): array {
+    return [
+      ['catch_inside_if', 3],
+      ['if_inside_catch', 3],
+      ['if_inside_try', 2],
     ];
   }
 
   public function testControlFlowFlatScore(): void {
     $results = $this->analyzeFunction('control_flow.php', 'control_flow_flat');
-    self::assertSame(10, $results->score, 'control_flow_flat expected score 10');
+    self::assertSame(9, $results->score, 'control_flow_flat expected score 9');
+  }
+
+  #[DataProvider('tryCatchProvider')]
+  public function testTryCatchScore(string $function, int $expected): void {
+    $result = $this->analyzeFunction('control_flow.php', $function);
+    self::assertSame(
+      $expected,
+      $result->score,
+      "{$function} expected score {$expected}, got {$result->score}"
+    );
   }// -------------------------------------------------------------------------
   // logical_operators.php
   // -------------------------------------------------------------------------
